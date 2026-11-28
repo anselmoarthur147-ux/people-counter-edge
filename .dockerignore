@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+*.egg-info
+.pytest_cache
+.ruff_cache
+data
+models
+tests
+docs
+*.mp4
+config.yaml
+.env
