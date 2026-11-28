@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: counter
+          POSTGRES_PASSWORD: counter
+          POSTGRES_DB: counter
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U counter" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      TEST_PG_DSN: postgresql://counter:counter@localhost:5432/counter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Bibliotecas de sistema do OpenCV
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0
+      - name: Instalar
+        run: pip install -e ".[dev,sync]"
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Testes
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build da imagem
+        run: docker build -t people-counter-edge .
+      - name: A imagem sobe e responde ao --version
+        run: docker run --rm people-counter-edge people-counter --version
