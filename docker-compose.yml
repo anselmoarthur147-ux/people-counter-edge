@@ -1,0 +1,30 @@
+services:
+  counter:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./models:/app/models:ro
+      - counter-data:/app/data
+    ports:
+      - "8000:8000"
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["cloud"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: counter
+      POSTGRES_PASSWORD: counter
+      POSTGRES_DB: counter
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  counter-data:
+  pg-data:

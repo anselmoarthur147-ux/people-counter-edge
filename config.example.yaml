@@ -1,0 +1,42 @@
+# copie para config.yaml
+camera:
+  id: recepcao
+  source: rtsp://usuario:senha@192.168.0.10:554/stream1
+  transport: tcp          # tcp ou udp
+  reconnect_delay_s: 2
+  max_reconnect_delay_s: 30
+
+model:
+  path: models/yolo11n_openvino_model/yolo11n.xml
+  device: CPU             # CPU, GPU ou AUTO
+  conf: 0.10
+  iou: 0.50
+
+tracker:
+  frame_rate: 15
+  high_conf: 0.50
+  activation_conf: 0.60
+  lost_buffer_frames: 30
+
+counting:
+  # coordenadas de 0 a 1: [[x1, y1], [x2, y2]]
+  line: [[0.10, 0.55], [0.90, 0.55]]
+  # lado de dentro olhando do ponto 1 pro 2: left ou right
+  inside: right
+  hysteresis_px: 8
+
+storage:
+  path: data/counts.db
+  retention_days: 90
+  timezone: America/Fortaleza
+
+sync:
+  enabled: false
+  dsn: postgresql://counter:counter@localhost:5432/counter
+  interval_s: 60
+
+api:
+  enabled: true
+  host: 127.0.0.1         # 0.0.0.0 pra expor na rede
+  port: 8000
+  api_key:
