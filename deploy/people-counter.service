@@ -1,0 +1,22 @@
+[Unit]
+Description=People Counter Edge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=counter
+Group=counter
+WorkingDirectory=/opt/people-counter-edge
+EnvironmentFile=-/etc/people-counter.env
+ExecStart=/opt/people-counter-edge/.venv/bin/people-counter run --config config.yaml
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/people-counter-edge/data
+
+[Install]
+WantedBy=multi-user.target
